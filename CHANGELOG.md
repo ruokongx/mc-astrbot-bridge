@@ -1,5 +1,26 @@
 # Changelog
 
+## 1.3.0 - 2026-12-27
+
+Minecraft 26.4 support.
+
+### Changed
+
+- Target Minecraft 26.4 with Fabric API `0.169.4+26.4` and Fabric Loader `0.20.1`.
+- Upgrade the build toolchain to Fabric Loom `1.20.2` and Gradle `9.9.4`. Loom `1.19.4` cannot parse the 26.4 version metadata (`For input string: "3-mojang"`).
+- Migrate `/mcastrbot set` command arguments from Brigadier `StringArgumentType` to Minecraft 26.4's serializable `StringArgument` (`word()`, `greedyString()`, `getString()`). Brigadier argument types can still compile on 26.4 but are not safe for command serialization once a world is loaded.
+- Update `fabric.mod.json` dependency floors to `fabricloader >=0.20.1`, `fabric-api >=0.169.4`, `minecraft ~26.4`.
+
+### Added
+
+- `BridgeCommandsTest` builds the client command tree and verifies that both `/mcastrbot set` arguments use Minecraft's serializable `StringArgument` wrappers.
+- GitHub Actions build and release workflows, release notes and third-party notices.
+
+### Unchanged
+
+- OneBot v11 group event shape, raw chat text, config keys, command names/messages, API action set and reconnect/queue behaviour from 1.2.2.
+- Only Minecraft 26.4 is targeted by 1.3.0; Minecraft 26.3 remains on 1.2.2.
+
 ## 1.2.2 - 2026-12-27
 
 First public release for Minecraft 26.3.

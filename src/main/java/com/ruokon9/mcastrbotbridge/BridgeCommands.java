@@ -1,10 +1,10 @@
 package com.ruokon9.mcastrbotbridge;
 
-import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import java.util.Map.Entry;
 import net.fabricmc.fabric.api.client.command.v2.ClientCommands;
 import net.fabricmc.fabric.api.client.command.v2.FabricClientCommandSource;
+import net.minecraft.commands.arguments.StringArgument;
 import net.minecraft.network.chat.Component;
 
 public final class BridgeCommands {
@@ -62,12 +62,12 @@ public final class BridgeCommands {
          .then(
             ClientCommands.literal("set")
                .then(
-                  ClientCommands.argument("key", StringArgumentType.word())
+                  ClientCommands.argument("key", StringArgument.word())
                      .then(
-                        ClientCommands.argument("value", StringArgumentType.greedyString())
+                        ClientCommands.argument("value", StringArgument.greedyString())
                            .executes(ctx -> {
-                              String key = StringArgumentType.getString(ctx, "key");
-                              String value = StringArgumentType.getString(ctx, "value");
+                              String key = StringArgument.getString(ctx, "key");
+                              String value = StringArgument.getString(ctx, "value");
                               String error = apply(key, value);
                               ctx.getSource()
                                  .sendFeedback(Component.literal(error == null ? "[bridge] 已设置 " + key + " = " + value : "[bridge] " + error));

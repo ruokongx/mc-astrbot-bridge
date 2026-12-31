@@ -2,15 +2,35 @@
 
 <p align="center"><img src="src/main/resources/assets/mc_astrbot_bridge/icon.png" width="112" height="112" alt="MC-AstrBot Bridge icon"></p>
 
-Fabric **26.3** 客户端模组：把游戏内玩家聊天通过 OneBot v11 反向 WebSocket 转发给 AstrBot，并让 AstrBot 的回复以指定玩家角色发送到游戏内。
+Fabric 客户端模组：把游戏内玩家聊天通过 OneBot v11 反向 WebSocket 转发给 AstrBot，并让 AstrBot 的回复以指定玩家角色发送到游戏内。
 
+- 支持 **Minecraft 26.4（1.3.0）** 与 **Minecraft 26.3（1.2.2）**
 - **纯客户端模组**，服务端不需要安装
 - AstrBot 侧不写插件：模组伪装成 OneBot v11 协议端，主动反向连接 AstrBot
 - 玩家名映射为稳定的整数 `user_id`，支持群聊会话和基础群/成员 API
-- 原版玩家聊天发送（`player.chat`），不添加额外标记
+- 原版玩家聊天发送，不添加额外标记
 - MIT 许可证
 
-当前版本 **1.2.2**，面向 **Minecraft 26.3**。Minecraft 26.4 请使用 1.3.0。
+## 版本与下载
+
+| Minecraft | 模组版本 | Fabric Loader | Fabric API | 构建工具 |
+|---|---|---|---|---|
+| 26.4 | [1.3.0](https://github.com/ruokongx/mc-astrbot-bridge/releases/tag/v1.3.0) | 0.20.1 | 0.169.4+26.4 | Loom 1.20.2 / Gradle 9.9.4 |
+| 26.3 | [1.2.2](https://github.com/ruokongx/mc-astrbot-bridge/releases/tag/v1.2.2) | >= 0.19.3（测试 0.20.1） | 0.165.2+26.3 | Loom 1.19.4 / Gradle 9.8.2 |
+
+从 [Releases](https://github.com/ruokongx/mc-astrbot-bridge/releases) 下载对应版本的 JAR：
+
+- Minecraft 26.4：`mc_astrbot_bridge-1.3.0.jar`
+- Minecraft 26.3：`mc_astrbot_bridge-1.2.2.jar`
+
+两个版本都需要 **Java 25**。每个 Release 同时提供源码包、`LICENSE`、第三方声明和 `SHA256SUMS.txt`。
+
+## 安装
+
+1. 准备对应版本的 Fabric 客户端环境（Fabric Loader + Fabric API）。
+2. 把 [Fabric API](https://modrinth.com/mod/fabric-api) 和对应版本的 `mc_astrbot_bridge-*.jar` 放进 `mods/`。
+3. 在 AstrBot 中启用 OneBot v11（aiocqhttp）反向 WebSocket，并让监听地址与模组配置一致；AstrBot 侧不需要安装本模组的插件。
+4. 启动客户端进入服务器，模组会自动连接 AstrBot。
 
 ## 功能
 
@@ -20,22 +40,6 @@ Fabric **26.3** 客户端模组：把游戏内玩家聊天通过 OneBot v11 反�
 - 支持 `get_login_info`、`get_group_info`、`get_group_list`、`get_group_member_info`、`get_group_member_list`、`get_friend_list`、`get_stranger_info` 等查询 API。
 - 自动重连、手动重连、上行/下行节流、发送队列和玩家映射持久化。
 - 客户端命令 `/mcastrbot` 查看状态、启停转发、重连、重载配置和修改参数。
-
-## 下载与安装
-
-从 [Releases](https://github.com/ruokongx/mc-astrbot-bridge/releases) 下载对应版本的 JAR。1.2.2 仅支持 Minecraft 26.3；26.4 请使用 1.3.0。
-
-| 项目 | 版本 |
-|---|---|
-| Minecraft | 26.3 |
-| Fabric Loader | >= 0.19.3（测试使用 0.20.1） |
-| Fabric API | 0.165.2+26.3 |
-| Java | 25 |
-
-1. 准备 Fabric 26.3 客户端环境。
-2. 把 [Fabric API](https://modrinth.com/mod/fabric-api) 和 `mc_astrbot_bridge-1.2.2.jar` 放进 `mods/`。
-3. 在 AstrBot 中启用 OneBot v11（aiocqhttp）反向 WebSocket，并确保监听地址与模组配置一致。
-4. 启动客户端进入服务器，模组会自动连接 AstrBot。
 
 ## 工作方式
 
@@ -117,27 +121,22 @@ AstrBot send_msg / send_group_msg
 需要 **JDK 25**。Gradle 使用仓库内的 Wrapper。
 
 ```powershell
+# main：Minecraft 26.4（1.3.0）
 .\gradlew.bat build
-```
+.\gradlew.bat test
 
-构建产物：`build/libs/mc_astrbot_bridge-1.2.2.jar`（以及 `-sources.jar`）。
-
-```powershell
+# Minecraft 26.3（1.2.2）
+git checkout v1.2.2
+.\gradlew.bat build
 .\gradlew.bat test
 ```
 
-测试使用本地 mock WebSocket 服务，不启动 Minecraft、不需要 AstrBot。
+测试使用本地 mock WebSocket 服务，不启动 Minecraft、不需要 AstrBot：
 
-1.2.2 构建版本：
+- 1.3.0：5 项测试（4 项协议/重连测试 + 1 项 26.4 命令树测试）
+- 1.2.2：4 项协议/重连测试
 
-| 项目 | 版本 |
-|---|---|
-| Gradle | 9.8.2（Wrapper） |
-| Fabric Loom | 1.19.4（非重映射 Loom） |
-| Minecraft | 26.3 |
-| Fabric Loader | 0.20.1 |
-| Fabric API | 0.165.2+26.3 |
-| Gson | 2.11.0（Jar-in-Jar） |
+Gson 2.11.0 以 Jar-in-Jar 方式打包；Fabric API 和 Fabric Loader 由运行环境提供，不打包进模组。
 
 ## 已知限制
 
@@ -146,7 +145,7 @@ AstrBot send_msg / send_group_msg
 - 游戏内回复没有长度切分、去重和过期时间，出站队列无上限。
 - 没有心跳检测；TCP 半开连接要等读写失败后才会重连。
 - AstrBot 的会话隔离、唤醒限制等需要在其自身配置中处理，本模组只负责 OneBot v11 转换。
-- 1.2.2 只面向 Minecraft 26.3，不保证与 26.4 同时兼容。
+- 1.3.0 只面向 Minecraft 26.4；Minecraft 26.3 请使用 1.2.2。
 
 ## 变更记录
 
